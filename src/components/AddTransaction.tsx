@@ -1,4 +1,4 @@
-import { useState, FormEvent } from "react";
+import { useState, useEffect, FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -32,9 +32,9 @@ export function AddTransaction({ categories, onAdd }: AddTransactionProps) {
   const [type, setType] = useState<"income" | "expense">("expense");
 
   // Set default category when categories load
-  useState(() => {
-    if (categories.length > 0) setCategory(categories[0]);
-  });
+  useEffect(() => {
+    if (categories.length > 0 && !category) setCategory(categories[0]);
+  }, [categories]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
