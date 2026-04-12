@@ -1,0 +1,38 @@
+{
+  "entities": {
+    "Transaction": {
+      "title": "Transaction",
+      "description": "A financial transaction (income or expense)",
+      "type": "object",
+      "properties": {
+        "amount": { "type": "number", "description": "The amount of the transaction" },
+        "category": { "type": "string", "description": "The category of the transaction" },
+        "description": { "type": "string", "description": "A description of the transaction" },
+        "date": { "type": "string", "format": "date", "description": "The date of the transaction (YYYY-MM-DD)" },
+        "type": { "type": "string", "enum": ["income", "expense"], "description": "The type of transaction" },
+        "userId": { "type": "string", "description": "The ID of the user who created it" }
+      },
+      "required": ["amount", "category", "description", "date", "type", "userId"]
+    },
+    "Budget": {
+      "title": "Budget",
+      "description": "General monthly budget for a category",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "description": "The category for this budget" },
+        "limit": { "type": "number", "description": "The monthly limit" }
+      },
+      "required": ["category", "limit"]
+    }
+  },
+  "firestore": {
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Global collection of transactions"
+    },
+    "/budgets/{budgetId}": {
+      "schema": "Budget",
+      "description": "Global collection of budgets"
+    }
+  }
+}

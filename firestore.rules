@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: transactions
+    // Fields:
+    //   - amount: number (required)
+    //   - category: string (required)
+    //   - description: string (required)
+    //   - date: string (required, YYYY-MM-DD)
+    //   - type: string (required, 'income' | 'expense')
+    //   - userId: string (required)
+    //
+    // Collection: budgets
+    // Fields:
+    //   - category: string (required)
+    //   - limit: number (required)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isValidTransaction(data) {
+      return data.amount is number && data.amount > 0 &&
+             data.category is string && data.category.size() < 50 &&
+             data.description is string && data.description.size() < 200 &&
+             data.date is string && data.date.matches("^\\d{4}-\\d{2}-\\d{2}$") &&
+             data.type in ['income', 'expense'] &&
+             data.userId is string;
+    }
+
+    function isValidBudget(data) {
+      return data.category is string && data.category.size() < 100 &&
+             data.limit is number && data.limit >= 0;
+    }
+
+    // Since it's for two specific accounts (user and wife), 
+    // we allow authenticated users to read and write.
+    // In a real production app, we would restrict to specific UIDs.
+    
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidTransaction(request.resource.data);
+      allow update: if isAuthenticated() && isValidTransaction(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    match /budgets/{budgetId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidBudget(request.resource.data);
+      allow update: if isAuthenticated() && isValidBudget(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    match /config/{configId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+  }
+}
