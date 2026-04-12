@@ -51,7 +51,7 @@ export async function parseTransactionsWithAI(content: string | { data: string, 
 
     // Correct usage according to Gemini API skill:
     const response = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
+      model: "gemini-2.0-flash",
       contents: { parts },
       config: {
         responseMimeType: "application/json",
