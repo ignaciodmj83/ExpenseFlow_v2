@@ -10,7 +10,7 @@ import {
   getDocFromServer,
   doc
 } from "firebase/firestore";
-import { onAuthStateChanged, User } from "firebase/auth";
+import { onAuthStateChanged, getRedirectResult, User } from "firebase/auth";
 import { auth, db, signInWithGoogle, logout } from "./lib/firebase";
 import { Transaction, Budget, AppConfig } from "./types";
 import { SummaryCards } from "./components/SummaryCards";
@@ -48,6 +48,9 @@ export default function App() {
   const [selectedMonth, setSelectedMonth] = useState<string | null>(new Date().toISOString().slice(5, 7));
 
   useEffect(() => {
+    // Handle redirect result on mobile after Google login redirect
+    getRedirectResult(auth).catch(() => {});
+
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
       setLoading(false);
